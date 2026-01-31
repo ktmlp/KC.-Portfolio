@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karim | Oblivion Work.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CORE AESTHETICS --- */
+        :root {
+            --bg-color: #050507;
+            --card-bg: rgba(28, 28, 30, 0.4);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent: #0A84FF; /* Apple Blue */
+            --danger: #FF3B30; /* Apple Red */
+            --success: #30D158; /* Apple Green */
+            --text-primary: #F5F5F7;
+            --ease-apple: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* --- NOISE TEXTURE --- */
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 50;
+            mix-blend-mode: overlay;
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot { width: 8px; height: 8px; background-color: white; box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+        .cursor-outline { width: 40px; height: 40px; border: 1px solid rgba(255, 255, 255, 0.3); transition: width 0.2s, height 0.2s, background-color 0.2s; }
+
+        /* --- SCROLLBAR --- */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+
+        /* --- BENTO GRID CARDS --- */
+        .bento-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 32px;
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s var(--ease-apple), box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+        .bento-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -4px rgba(0,0,0,0.4); }
+        
+        .bento-card::after {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 32px;
+            background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.06), transparent 40%);
+            z-index: 1; opacity: 0; transition: opacity 0.5s;
+        }
+        .bento-card:hover::after { opacity: 1; }
+        .bento-card > * { position: relative; z-index: 10; }
+
+        /* --- NAV PILL --- */
+        .nav-pill-container {
+            position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+            z-index: 100; width: auto; max-width: 95%;
+        }
+        .nav-pill {
+            display: flex; align-items: center; position: relative;
+            background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 9999px;
+            padding: 6px; box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
+        }
+        #nav-indicator {
+            position: absolute;
+            height: calc(100% - 12px);
+            top: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 9999px;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 1;
+            opacity: 0; 
+        }
+        .nav-item {
+            padding: 8px 16px; border-radius: 9999px; color: #86868b;
+            font-size: 14px; font-weight: 500; transition: color 0.3s ease;
+            text-decoration: none; position: relative; z-index: 10;
+        }
+        .nav-item:hover, .nav-item.active { color: white; }
+        .nav-divider { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.15); margin: 0 8px; position: relative; z-index: 10; }
+        .nav-cta { 
+            background: white; color: black; font-weight: 600; margin-left: 4px; 
+            transition: transform 0.2s ease;
+        }
+        .nav-cta:hover { transform: scale(1.05); color: black; }
+
+        /* --- STATUS BADGES --- */
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .status-urgent { background: rgba(255, 59, 48, 0.15); color: #FF3B30; border: 1px solid rgba(255, 59, 48, 0.3); }
+        .status-future { background: rgba(48, 209, 88, 0.15); color: #30D158; border: 1px solid rgba(48, 209, 88, 0.3); }
+
+        /* --- UPDATED SECTION DIVIDERS (Smaller) --- */
+        .section-separator {
+            display: flex; align-items: center; justify-content: center;
+            width: 120px; /* Reduced width */
+            margin: 4rem auto;
+            position: relative; height: 1px; background: rgba(255,255,255,0.15);
+        }
+        .section-label {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: var(--bg-color); padding: 0 1rem;
+            color: #86868b; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* --- ANIMATIONS --- */
+        .reveal-hidden { opacity: 0; transform: translateY(20px) scale(0.98); filter: blur(5px); }
+        .reveal-visible { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); transition: all 0.8s var(--ease-apple); }
+        .project-image { transition: transform 0.6s var(--ease-apple); }
+        .bento-card:hover .project-image { transform: scale(1.05); }
+
+        /* --- SKILL TAGS --- */
+        .skill-tag { transition: all 0.3s ease; }
+        .skill-tag:hover { background: rgba(255,255,255,0.15); transform: translateY(-2px); border-color: rgba(255,255,255,0.3); }
+
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white">
+
+    <div class="noise-overlay"></div>
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Navigation Pill -->
+    <div class="nav-pill-container">
+        <nav class="nav-pill">
+            <div id="nav-indicator"></div>
+            <a href="#home" class="nav-item active" data-target="home">KC.</a>
+            <a href="#dispo" class="nav-item" data-target="dispo">Dispo</a>
+            <a href="#about" class="nav-item" data-target="about">Profil</a>
+            <a href="#services" class="nav-item" data-target="services">Services</a>
+            <a href="#projects" class="nav-item" data-target="projects">Projets</a>
+            <div class="nav-divider"></div>
+            <a href="contact.html" class="nav-item nav-cta">Contact</a>
+        </nav>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex flex-col justify-center items-center px-6 relative pt-20">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[100px] -z-10 animate-pulse"></div>
+
+        <div class="text-center z-10 max-w-4xl">
+            <!-- Urgent Status Pill in Hero -->
+            <a href="#dispo" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-red-500/30 bg-red-500/10 backdrop-blur-md mb-8 reveal-trigger cursor-pointer hover:bg-red-500/20 transition-colors group">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                </span>
+                <span class="text-xs font-bold tracking-wide text-red-400 group-hover:text-red-300 transition-colors uppercase">Recherche Stage Urgent</span>
+            </a>
+
+            <h1 class="text-7xl md:text-9xl font-semibold tracking-tighter mb-2 leading-[0.9]">
+                <span class="block bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-400 reveal-trigger">Karim.</span>
+            </h1>
+            <p class="text-2xl md:text-3xl font-medium text-blue-400 mb-6 reveal-trigger tracking-tight">Oblivion Work.</p>
+            
+            <p class="text-gray-400 text-xl md:text-2xl max-w-xl mx-auto mb-10 reveal-trigger leading-relaxed" style="transition-delay: 0.1s;">
+                Développeur Web & Créatif. 17 ans. <br>
+                <span class="text-white">Paris, France.</span>
+            </p>
+            
+            <div class="flex gap-4 justify-center items-center reveal-trigger" style="transition-delay: 0.2s;">
+                <a href="#projects" class="px-8 py-4 bg-white text-black font-bold rounded-full hover:scale-105 transition-transform">
+                    Voir mes travaux
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION SEPARATOR -->
+    <div class="section-separator reveal-trigger">
+        <span class="section-label">Dispo</span>
+    </div>
+
+    <!-- SECTION STATUS & DISPO -->
+    <section id="dispo" class="py-0 px-6 max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- URGENT Card -->
+            <div class="bento-card p-8 border-l-4 border-l-red-500 flex flex-col justify-between h-full bg-gradient-to-br from-red-900/10 to-transparent">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="status-badge status-urgent"><i class="fa-solid fa-fire"></i> Urgent</div>
+                    <span class="text-xs text-red-300 font-mono bg-red-500/10 px-2 py-1 rounded">MAI - JUIN 2025</span>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Stage Développement Web</h3>
+                    <p class="text-gray-400 text-sm">
+                        Je recherche activement un stage de <span class="text-white font-semibold">2 mois</span> pour valider mon année. Disponible immédiatement pour entretien.
+                    </p>
+                </div>
+                <div class="mt-6 pt-6 border-t border-white/5">
+                    <a href="contact.html" class="text-sm font-semibold text-white flex items-center gap-2 hover:gap-4 transition-all">
+                        Me recruter maintenant <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ALTERNANCE Card -->
+            <div class="bento-card p-8 border-l-4 border-l-green-500 flex flex-col justify-between h-full">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="status-badge status-future"><i class="fa-solid fa-briefcase"></i> Projet Pro</div>
+                    <span class="text-xs text-green-300 font-mono bg-green-500/10 px-2 py-1 rounded">SEPTEMBRE 2025</span>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Alternance Web / Tech</h3>
+                    <p class="text-gray-400 text-sm">
+                        À la recherche d'une entreprise pour une alternance l'année prochaine. Objectif : montée en compétence Fullstack & Réseaux.
+                    </p>
+                </div>
+                <div class="mt-6 pt-6 border-t border-white/5">
+                    <a href="contact.html" class="text-sm font-semibold text-white flex items-center gap-2 hover:gap-4 transition-all">
+                        En discuter <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION SEPARATOR -->
+    <div class="section-separator reveal-trigger">
+        <span class="section-label">Profil</span>
+    </div>
+
+    <!-- Bento Grid -->
+    <section id="about" class="py-0 px-6 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-4 md:grid-rows-3 gap-6 h-auto md:h-[900px]">
+            
+            <!-- 1. Large Profile Card -->
+            <div class="bento-card col-span-1 md:col-span-2 md:row-span-2 p-8 flex flex-col justify-between group">
+                <div class="flex justify-between items-start">
+                    <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-white/10 shadow-2xl">
+                        <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Karim&backgroundColor=000000" alt="Avatar" class="w-full h-full object-cover">
+                    </div>
+                    <i class="fa-solid fa-code text-2xl text-blue-500 opacity-50"></i>
+                </div>
+                <div class="space-y-4">
+                    <h3 class="text-3xl font-bold text-white">À propos</h3>
+                    <p class="text-gray-400 leading-relaxed text-lg">
+                        Actuellement en Terminale au <span class="text-white">Lycée ENNA</span> (Saint-Denis). J'ai acquis une expérience concrète à travers divers stages, du réseau au développement d'interfaces.
+                    </p>
+                    <p class="text-gray-400 leading-relaxed text-lg">
+                        Je maîtrise la chaîne complète : Hardware, Code et Design.
+                    </p>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <span class="text-xs font-bold border border-white/10 px-3 py-1 rounded-full bg-white/5">Curieux</span>
+                    <span class="text-xs font-bold border border-white/10 px-3 py-1 rounded-full bg-white/5">Créatif</span>
+                    <span class="text-xs font-bold border border-white/10 px-3 py-1 rounded-full bg-white/5 text-yellow-500/80">Intérêt: Trading & Marchés</span>
+                </div>
+            </div>
+
+            <!-- 2. Map/Location Card -->
+            <div class="bento-card col-span-1 md:col-span-1 md:row-span-1 p-0 relative group">
+                <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Paris" class="absolute w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700 grayscale group-hover:grayscale-0">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div class="absolute bottom-0 left-0 p-6 z-10 w-full">
+                    <div class="w-8 h-8 rounded-full bg-blue-500/30 flex items-center justify-center mb-2 backdrop-blur-md border border-blue-500/50">
+                        <div class="w-3 h-3 bg-blue-500 rounded-full animate-ping"></div>
+                    </div>
+                    <p class="text-xl font-bold">Paris</p>
+                    <p class="text-xs text-gray-400 uppercase tracking-widest">France</p>
+                </div>
+            </div>
+
+            <!-- 3. Socials Card -->
+            <div class="bento-card col-span-1 md:col-span-1 md:row-span-1 p-6 flex flex-col justify-center items-center text-center gap-4 relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-br from-pink-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <p class="text-sm font-medium text-gray-400 uppercase tracking-wider">Me contacter</p>
+                <div class="flex gap-6 text-3xl z-10">
+                    <a href="https://instagram.com/" target="_blank" class="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-gradient-to-tr hover:from-yellow-400 hover:via-red-500 hover:to-purple-500 hover:text-white transition-all duration-300 group-hover:scale-110">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="contact.html" class="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white hover:text-black transition-all duration-300 group-hover:scale-110">
+                        <i class="fa-regular fa-envelope"></i>
+                    </a>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">DM Open <span class="text-green-500">●</span></p>
+            </div>
+
+            <!-- 4. Quote Card -->
+            <div class="bento-card col-span-1 md:col-span-2 md:row-span-1 p-8 flex flex-col justify-center bg-gradient-to-br from-gray-900 to-black">
+                <i class="fa-solid fa-quote-left text-2xl text-gray-700 mb-4"></i>
+                <blockquote class="text-xl md:text-2xl font-medium text-gray-200 leading-snug">
+                    "Le design n'est pas seulement ce à quoi il ressemble. Le design est comment il fonctionne."
+                </blockquote>
+                <footer class="text-sm font-semibold text-gray-500 mt-4 uppercase tracking-widest">— Steve Jobs</footer>
+            </div>
+
+            <!-- 5. Widget "Live Status" -->
+            <div class="bento-card col-span-1 md:col-span-2 md:row-span-1 p-6 flex items-center justify-between relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/20 rounded-full blur-3xl"></div>
+                <div class="flex flex-col z-10">
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Actuellement</span>
+                    <span class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-moon text-blue-300"></i> Mode Focus
+                    </span>
+                    <span class="text-sm text-gray-400 mt-2">En train de coder le futur.</span>
+                </div>
+                <div class="flex flex-col items-end z-10">
+                    <span class="text-5xl font-light text-white tracking-tighter clock-widget" id="clock">00:00</span>
+                    <span class="text-sm text-blue-400 font-medium" id="date">Paris, FR</span>
+                </div>
+            </div>
+
+            <!-- 6. Stack/Tools Card (Detailed & Updated) -->
+            <div class="bento-card col-span-1 md:col-span-2 md:row-span-1 p-6 flex flex-col justify-center">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="p-2 bg-white/5 rounded-lg border border-white/10">
+                        <i class="fa-solid fa-layer-group text-xl text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">Stack Technique</h3>
+                </div>
+                <div class="grid grid-cols-4 gap-3">
+                   <!-- Code -->
+                   <div class="flex flex-col items-center gap-1 group" title="Python">
+                       <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                            <i class="fa-brands fa-python text-yellow-400 text-xl"></i>
+                       </div>
+                       <span class="text-[9px] text-gray-500 uppercase tracking-wider">Python</span>
+                   </div>
+                   <div class="flex flex-col items-center gap-1 group" title="JavaScript">
+                       <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                            <i class="fa-brands fa-js text-yellow-300 text-xl"></i>
+                       </div>
+                       <span class="text-[9px] text-gray-500 uppercase tracking-wider">JS</span>
+                   </div>
+                   <div class="flex flex-col items-center gap-1 group" title="VS Code">
+                       <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                            <i class="fa-solid fa-code text-blue-400 text-xl"></i>
+                       </div>
+                       <span class="text-[9px] text-gray-500 uppercase tracking-wider">VSC</span>
+                   </div>
+                   
+                   <!-- Creative -->
+                   <div class="flex flex-col items-center gap-1 group" title="Photoshop">
+                       <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                            <i class="fa-solid fa-image text-blue-500 text-xl"></i>
+                       </div>
+                       <span class="text-[9px] text-gray-500 uppercase tracking-wider">Ps</span>
+                   </div>
+                   <div class="flex flex-col items-center gap-1 group" title="Premiere Pro">
+                       <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                            <i class="fa-solid fa-film text-purple-500 text-xl"></i>
+                       </div>
+                       <span class="text-[9px] text-gray-500 uppercase tracking-wider">Pr</span>
+                   </div>
+                   <div class="flex flex-col items-center gap-1 group" title="Illustrator">
+                       <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                            <i class="fa-solid fa-pen-nib text-orange-500 text-xl"></i>
+                       </div>
+                       <span class="text-[9px] text-gray-500 uppercase tracking-wider">Ai</span>
+                   </div>
+                   
+                   <!-- 3D & Video -->
+                   <div class="flex flex-col items-center gap-1 group" title="Blender">
+                       <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                            <i class="fa-solid fa-cube text-orange-400 text-xl"></i>
+                       </div>
+                       <span class="text-[9px] text-gray-500 uppercase tracking-wider">Blender</span>
+                   </div>
+                   <div class="flex flex-col items-center gap-1 group" title="DaVinci Resolve">
+                       <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                            <i class="fa-solid fa-video text-pink-500 text-xl"></i>
+                       </div>
+                       <span class="text-[9px] text-gray-500 uppercase tracking-wider">DaVinci</span>
+                   </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION SEPARATOR -->
+    <div class="section-separator reveal-trigger">
+        <span class="section-label">Services</span>
+    </div>
+
+    <!-- SECTION SERVICES -->
+    <section id="services" class="py-0 px-6 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Dev Web -->
+            <div class="bento-card p-8 hover:bg-white/5 transition-colors group">
+                <div class="w-14 h-14 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 mb-6 border border-blue-500/20 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-code text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4">Développement Web</h3>
+                <p class="text-sm text-gray-400 mb-6 leading-relaxed">
+                    Création de sites vitrines sur mesure et d'interfaces utilisateur modernes. Je transforme vos maquettes en code propre et performant.
+                </p>
+                <ul class="text-sm text-gray-500 space-y-2">
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> Intégration HTML5 / CSS3</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> Sites Vitrines & Portfolios</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> Interfaces Python (GUI)</li>
+                </ul>
+            </div>
+
+            <!-- Design -->
+            <div class="bento-card p-8 hover:bg-white/5 transition-colors group">
+                <div class="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 mb-6 border border-purple-500/20 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-pen-nib text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4">Design & Création</h3>
+                <p class="text-sm text-gray-400 mb-6 leading-relaxed">
+                    Production de contenu visuel fort pour votre marque. De la retouche photo minutieuse au montage vidéo dynamique.
+                </p>
+                <ul class="text-sm text-gray-500 space-y-2">
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-500"></i> Montage Vidéo (Premiere / DaVinci)</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-500"></i> Retouche Photo (Photoshop)</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-500"></i> Identité Visuelle</li>
+                </ul>
+            </div>
+
+            <!-- Hardware -->
+            <div class="bento-card p-8 hover:bg-white/5 transition-colors group">
+                <div class="w-14 h-14 rounded-2xl bg-green-500/10 flex items-center justify-center text-green-400 mb-6 border border-green-500/20 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-microchip text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4">Hardware & IT</h3>
+                <p class="text-sm text-gray-400 mb-6 leading-relaxed">
+                    Expertise technique pour votre matériel. Montage de PC gaming ou bureautique, et gestion de réseau local.
+                </p>
+                <ul class="text-sm text-gray-500 space-y-2">
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-green-500"></i> Montage PC sur mesure</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-green-500"></i> Configuration Switchs Réseau</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-green-500"></i> Dépannage informatique</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION SEPARATOR -->
+    <div class="section-separator reveal-trigger">
+        <span class="section-label">Projets</span>
+    </div>
+
+    <!-- SECTION PROJECTS -->
+    <section id="projects" class="py-0 px-6 max-w-7xl mx-auto">
+        <div class="space-y-32">
+            
+            <!-- Project 1: Mairie de Garges -->
+            <div class="group relative reveal-trigger">
+                <div class="absolute -inset-4 rounded-[40px] bg-gradient-to-r from-blue-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
+                <div class="flex flex-col md:flex-row gap-12 items-center relative z-10">
+                    <div class="w-full md:w-3/5">
+                        <div class="bento-card aspect-video rounded-3xl overflow-hidden cursor-pointer shadow-2xl border border-white/10">
+                            <div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-all duration-500"></div>
+                            <img src="https://images.unsplash.com/photo-1558494949-ef526b0042a0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Mairie Project" class="project-image w-full h-full object-cover">
+                            
+                            <div class="absolute bottom-4 left-4 flex gap-2">
+                                <span class="px-3 py-1 bg-black/60 backdrop-blur-md rounded-lg text-xs font-mono border border-white/10 text-blue-300">Python</span>
+                                <span class="px-3 py-1 bg-black/60 backdrop-blur-md rounded-lg text-xs font-mono border border-white/10 text-white">Réseau</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-2/5 space-y-6">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-[1px] bg-blue-500"></span>
+                            <span class="text-blue-400 text-xs font-bold tracking-widest uppercase">Stage 1ère - DSI</span>
+                        </div>
+                        <h3 class="text-4xl font-bold text-white">Infrastructure & Dev</h3>
+                        <p class="text-gray-400 leading-relaxed text-lg">
+                            Stage à la <strong class="text-white">Mairie de Garges-lès-Gonesse</strong>. Développement d'une interface graphique de connexion sécurisée en Python. Configuration de switchs réseau et conception d'un site web vitrine fictif.
+                        </p>
+                        <ul class="text-sm text-gray-500 space-y-2">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-green-500"></i> Interface GUI Python (Tkinter)</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-green-500"></i> Administration Réseau (Switch)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 2: Ambulance Val de France -->
+            <div class="group relative reveal-trigger">
+                <div class="flex flex-col md:flex-row-reverse gap-12 items-center relative z-10">
+                    <div class="w-full md:w-3/5">
+                        <div class="bento-card aspect-video rounded-3xl overflow-hidden cursor-pointer shadow-2xl border border-white/10">
+                            <div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-all duration-500"></div>
+                            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Medical Web Project" class="project-image w-full h-full object-cover">
+                            <div class="absolute bottom-4 left-4 flex gap-2">
+                                <span class="px-3 py-1 bg-black/60 backdrop-blur-md rounded-lg text-xs font-mono border border-white/10 text-pink-300">Web Design</span>
+                                <span class="px-3 py-1 bg-black/60 backdrop-blur-md rounded-lg text-xs font-mono border border-white/10 text-white">Photoshop</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-2/5 space-y-6">
+                         <div class="flex items-center gap-3">
+                            <span class="w-8 h-[1px] bg-pink-500"></span>
+                            <span class="text-pink-400 text-xs font-bold tracking-widest uppercase">Stage 2nde - Web</span>
+                        </div>
+                        <h3 class="text-4xl font-bold text-white">Ambulance Val de France</h3>
+                        <p class="text-gray-400 leading-relaxed text-lg">
+                            Création complète d'un site internet de présentation pour l'entreprise. L'objectif était de fournir une plateforme claire pour les patients. Utilisation de la retouche photo pour professionnaliser l'image de marque.
+                        </p>
+                        <ul class="text-sm text-gray-500 space-y-2">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-green-500"></i> Design UI/UX Accessible</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-green-500"></i> Optimisation des assets graphiques</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 3: Creative & Hardware -->
+            <div class="group relative reveal-trigger">
+                <div class="absolute -inset-4 rounded-[40px] bg-gradient-to-r from-green-500/10 to-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
+                <div class="flex flex-col md:flex-row gap-12 items-center relative z-10">
+                    <div class="w-full md:w-3/5">
+                        <div class="bento-card aspect-video rounded-3xl overflow-hidden cursor-pointer shadow-2xl border border-white/10">
+                            <div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-all duration-500"></div>
+                            <img src="https://images.unsplash.com/photo-1593640408182-31c70c8268f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Hardware Project" class="project-image w-full h-full object-cover">
+                            <div class="absolute bottom-4 left-4 flex gap-2">
+                                <span class="px-3 py-1 bg-black/60 backdrop-blur-md rounded-lg text-xs font-mono border border-white/10 text-green-300">Hardware</span>
+                                <span class="px-3 py-1 bg-black/60 backdrop-blur-md rounded-lg text-xs font-mono border border-white/10 text-white">Video</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-2/5 space-y-6">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-[1px] bg-green-500"></span>
+                            <span class="text-green-400 text-xs font-bold tracking-widest uppercase">Projet Perso</span>
+                        </div>
+                        <h3 class="text-4xl font-bold text-white">Setup & Multimédia</h3>
+                        <p class="text-gray-400 leading-relaxed text-lg">
+                            Passionné par le hardware, je réalise des montages PC sur mesure et de la production vidéo sur Adobe Premiere Pro. Une approche technique et créative pour des rendus professionnels.
+                        </p>
+                        <ul class="text-sm text-gray-500 space-y-2">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-green-500"></i> Montage PC & Cable Management</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-green-500"></i> Post-production Vidéo</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION SEPARATOR -->
+    <div class="section-separator reveal-trigger">
+        <span class="section-label">Contact</span>
+    </div>
+
+    <!-- Restored Large Call to Action -->
+    <section class="py-24 px-6 max-w-4xl mx-auto text-center relative overflow-hidden">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-blue-600/10 rounded-full blur-[80px] -z-10"></div>
+
+        <h2 class="text-5xl md:text-8xl font-bold mb-8 reveal-trigger tracking-tight text-white">Let's talk.</h2>
+        <p class="text-xl text-gray-400 mb-12 reveal-trigger max-w-lg mx-auto">Prêt à transformer des idées en réalité ? <br>Envoie-moi un message.</p>
+        
+        <div class="flex flex-col md:flex-row gap-6 justify-center items-center reveal-trigger">
+            <a href="contact.html" class="px-10 py-4 bg-white text-black text-lg font-bold rounded-full hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.2)] transition-all duration-300">
+                Me contacter par Email
+            </a>
+            <a href="https://instagram.com/" class="px-10 py-4 bg-transparent border border-white/20 text-white text-lg font-medium rounded-full hover:bg-white/10 transition-all duration-300 flex items-center gap-2">
+                <i class="fa-brands fa-instagram"></i> DM Instagram
+            </a>
+        </div>
+    </section>
+
+    <!-- Rich Footer -->
+    <footer class="border-t border-white/10 bg-[#050507] pt-16 pb-8 px-6 mt-12">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div class="col-span-1 md:col-span-2">
+                <h3 class="text-2xl font-bold text-white mb-4 tracking-tighter">Oblivion Work.</h3>
+                <p class="text-gray-500 max-w-sm">
+                    Design digital et développement web par KC. Création d'expériences uniques à la frontière de l'art et de la technologie.
+                </p>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-bold mb-4">Navigation</h4>
+                <ul class="space-y-2 text-sm text-gray-500">
+                    <li><a href="#home" class="hover:text-white transition-colors">Accueil</a></li>
+                    <li><a href="#about" class="hover:text-white transition-colors">À propos</a></li>
+                    <li><a href="#projects" class="hover:text-white transition-colors">Projets</a></li>
+                    <li><a href="contact.html" class="hover:text-white transition-colors">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-bold mb-4">Réseaux</h4>
+                <ul class="space-y-2 text-sm text-gray-500">
+                    <li><a href="#" class="hover:text-white transition-colors">Instagram</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">LinkedIn</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">GitHub</a></li>
+                    <li><a href="mailto:cheikhkarim30@gmail.com" class="hover:text-white transition-colors">Email</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-gray-600 pt-8 border-t border-white/5">
+            <p>&copy; 2025 Oblivion Work. Tous droits réservés.</p>
+            <p>Paris, France • Designed by KC.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- NAVIGATION PILL ANIMATION (SLIDING EFFECT) ---
+        const navIndicator = document.getElementById('nav-indicator');
+        const navItems = document.querySelectorAll('.nav-item');
+        const navPill = document.querySelector('.nav-pill');
+
+        function moveIndicator(activeItem) {
+            if (!activeItem) {
+                navIndicator.style.opacity = '0';
+                return;
+            }
+            
+            const itemRect = activeItem.getBoundingClientRect();
+            const parentRect = navPill.getBoundingClientRect();
+            
+            const left = itemRect.left - parentRect.left;
+            const width = itemRect.width;
+            
+            navIndicator.style.opacity = '1';
+            navIndicator.style.width = `${width}px`;
+            navIndicator.style.left = `${left}px`;
+        }
+
+        // Initialize active item
+        const activeItem = document.querySelector('.nav-item.active');
+        if (activeItem) setTimeout(() => moveIndicator(activeItem), 100);
+
+        // Click Event
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                navItems.forEach(i => i.classList.remove('active'));
+                e.target.classList.add('active');
+                moveIndicator(e.target);
+            });
+        });
+
+        // Scroll Spy with Animation Update
+        const sections = document.querySelectorAll('section');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const scrollPos = window.scrollY;
+
+            // Only trigger if we scroll down a bit (avoid hero issue)
+            if (scrollPos < 100) {
+                 const homeLink = document.querySelector('.nav-item[data-target="home"]');
+                 if(homeLink) moveIndicator(homeLink);
+                 return;
+            }
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollPos >= (sectionTop - 300)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            if (current) {
+                navItems.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.dataset.target === current) {
+                        link.classList.add('active');
+                        moveIndicator(link);
+                    }
+                });
+            }
+        });
+
+        // Clock Logic
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        // Cursor Logic
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        window.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = `${e.clientX}px`; cursorDot.style.top = `${e.clientY}px`;
+            cursorOutline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 400, fill: "forwards" });
+        });
+
+        // Tilt Effect
+        document.querySelectorAll('.bento-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`); card.style.setProperty('--mouse-y', `${y}px`);
+                const rotX = ((y - rect.height/2) / rect.height/2) * -2;
+                const rotY = ((x - rect.width/2) / rect.width/2) * 2;
+                card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.01, 1.01, 1.01)`;
+            });
+            card.addEventListener('mouseleave', () => { card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)'; });
+        });
+
+        // Reveal Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('reveal-visible'); });
+        });
+        document.querySelectorAll('.reveal-trigger').forEach(el => {
+            el.classList.add('reveal-hidden'); observer.observe(el);
+        });
+    </script>
+</body>
+</html>

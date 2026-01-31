@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | KC.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #050507;
+            --card-bg: rgba(28, 28, 30, 0.6);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+        body { background-color: var(--bg-color); color: #F5F5F7; font-family: 'Inter', sans-serif; overflow: hidden; }
+        
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(40px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .input-field {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            transition: border-color 0.3s;
+        }
+        .input-field:focus { outline: none; border-color: #0A84FF; }
+
+        /* Noise Background */
+        .noise {
+            position: fixed; inset: 0; pointer-events: none; opacity: 0.05; z-index: -1;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="noise"></div>
+
+    <!-- Close Button -->
+    <a href="portfolio.html" class="absolute top-8 left-8 w-12 h-12 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors border border-white/10 z-50">
+        <i class="fa-solid fa-arrow-left text-white"></i>
+    </a>
+
+    <div class="glass-panel p-8 md:p-12 w-full max-w-2xl relative overflow-hidden">
+        <!-- Decoration -->
+        <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/20 rounded-full blur-[80px] -z-10 pointer-events-none"></div>
+
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold mb-2">Me Contacter</h1>
+            <p class="text-gray-400">Pour une proposition de stage, d'alternance ou un projet.</p>
+        </div>
+
+        <form action="mailto:cheikhkarim30@gmail.com" method="post" enctype="text/plain" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-500 uppercase ml-1">Votre Nom</label>
+                    <input type="text" name="name" class="input-field w-full p-4" placeholder="Jean Dupont" required>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-500 uppercase ml-1">Sujet</label>
+                    <select name="subject" class="input-field w-full p-4 bg-transparent" required>
+                        <option value="Stage" class="bg-black text-white">Proposition de Stage (Urgent)</option>
+                        <option value="Alternance" class="bg-black text-white">Proposition d'Alternance</option>
+                        <option value="Projet" class="bg-black text-white">Autre Projet</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-gray-500 uppercase ml-1">Message</label>
+                <textarea name="message" rows="5" class="input-field w-full p-4 resize-none" placeholder="Bonjour Karim, j'ai une opportunité pour vous..." required></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-4 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition-colors transform hover:scale-[1.01] active:scale-95">
+                Envoyer le message <i class="fa-solid fa-paper-plane ml-2"></i>
+            </button>
+        </form>
+
+        <div class="mt-10 pt-6 border-t border-white/10 flex justify-center gap-8">
+            <a href="mailto:cheikhkarim30@gmail.com" class="text-gray-400 hover:text-white text-sm transition-colors">
+                <i class="fa-solid fa-envelope mr-2"></i> cheikhkarim30@gmail.com
+            </a>
+            <a href="https://instagram.com" class="text-gray-400 hover:text-pink-400 text-sm transition-colors">
+                <i class="fa-brands fa-instagram mr-2"></i> Instagram
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>
